@@ -4,6 +4,9 @@ All notable changes to ClearAir Together. Dates are UTC.
 
 ## 2026-11-28: Stricter checks and accessibility
 
+- Docs: Gen AI services table and live link in the README; all environment variables documented; removed an
+  unused style rule.
+
 - Server code now passes typescript-eslint's `strictTypeChecked` rules. Route registration is synchronous where
   nothing is awaited, and the CSRF check is a pure function used by a callback-style hook.
 - Zod updated to its current APIs (`z.uuid()`, `z.url()`, `z.email()`, `z.iso.datetime()`, `.loose()`, `error:`).

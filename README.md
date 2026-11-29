@@ -4,6 +4,8 @@ Household air-quality guidance built on **verified data only**. Every air-qualit
 [Google Air Quality API](https://developers.google.com/maps/documentation/air-quality), called server-side. If the
 data is missing, stale or the provider is down, the app says so and shows no numbers. It never invents a reading.
 
+**Live:** https://clearair-together.onrender.com
+
 - **Exposure and emissions are separate.** Every recommendation and routine comparison shows what you breathe and what your choice puts in the air as independent columns, because they often disagree.
 - **Honest states.** `fresh`, `cached`, `stale`, `unavailable`, `not_configured`. Each one is visible in the UI and the API.
 - **Safety-checked AI.** The assistant (Ollama Cloud Gemma, or Anthropic Claude) gets structured, verified context. Its JSON output is schema-validated and then passed through a deterministic safety policy before anyone sees it.
@@ -57,6 +59,18 @@ it refuses to start unless `DATABASE_URL`, `GOOGLE_AIR_QUALITY_API_KEY`, an assi
 | `GET /auth/google/start`, `GET /auth/google/callback`                                      | Sign in with Google (authorization code flow with PKCE)                    |
 | `GET /config`, `GET /session`                                                              | Public feature flags; session and CSRF token                               |
 
+## Gen AI services
+
+| Service            | Model                     | Where it is used                                               |
+| ------------------ | ------------------------- | -------------------------------------------------------------- |
+| Ollama Cloud       | Gemma 4 (`gemma4:31b`)    | "Ask & talk" assistant; fallback for the plant chat            |
+| Google Gemini      | `gemini-3.5-flash-lite`   | Plant chat on the Plants page                                  |
+| Google Gemini Live | `gemini-3.8-live`         | Optional voice conversation, proxied by the server             |
+| Anthropic Claude   | configurable (`AI_MODEL`) | Alternative assistant provider when `ANTHROPIC_API_KEY` is set |
+
+Every model answer is treated as untrusted: it is parsed, schema-validated and checked by the safety policy below
+before anyone sees it.
+
 ## How the data rules are enforced
 
 1. **One source.** `src/google/` is the only code that produces air-quality values. Types and a DB check constraint pin `source = 'google_air_quality'`.
@@ -85,4 +99,4 @@ violation (audio cannot be recalled once played; see limitations).
 
 ## Interface
 
-A menu (top bar on desktop, bottom tabs on phones) switches between Today, Ask & talk, My home, Routines, Plants and Community. The page sky follows the verified air-quality category. Accounts (email and password) keep your home across devices. "Ask & talk" has typed questions with suggested prompts and the Gemini Live voice conversation (when `LIVE_AI_ENABLED` and a Gemini key are set). Fonts (Figtree, Fraunces, SIL OFL) are self-hosted in `public/fonts`.
+A menu (top bar on desktop, bottom tabs on phones) switches between Today, Ask & talk, My home, Routines, Plants and Community. The page sky follows the verified air-quality category. Accounts (email and password, or Google sign-in) keep your home across devices. "Ask & talk" has typed questions with suggested prompts and the Gemini Live voice conversation (when `LIVE_AI_ENABLED` and a Gemini key are set). Fonts (Figtree, Fraunces, SIL OFL) are self-hosted in `public/fonts`.
